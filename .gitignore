@@ -1,0 +1,8 @@
+improved/out/
+improved/test/fixture/
+__pycache__/
+data/
+*.parquet
+*.dta
+*.zip
+*.pdf

@@ -1,0 +1,149 @@
+# Mapping file and switch values for the code of Table 3 Panel B, columns (1) to (3), of
+# McElheran, Yang, Kroff and Brynjolfsson (2025), CES Working Paper 25-27.
+#
+# Every name on the left of a colon under "names" is a role the code uses. Every value on the right is a
+# PLACEHOLDER: the real names and answer codes of the 2021 MOPS, the ASM and the LBD are not public. A holder
+# of the data replaces the values, never the keys. The code has no variable name of the data typed inside it.
+# The input folder and the output folder are given on the command line (see README.md), not here.
+
+input:
+  file: mops_asm_lbd.tsv          # one row per establishment, tab separated, in the input folder
+  missing_codes: ["", "NA", "."]  # strings read as missing
+
+names:
+  establishment_id: id_estab
+  firm_id: id_firm
+  naics: naics6                   # 6-digit code; the code keeps the first 3 digits
+  weight: asm_weight              # ASM sample weight (used only when s8_weighted or s3_index_weighted is true)
+
+  # AI block 1: AI use in six business functions (TXT 674 to 676). One column per function.
+  ai_function_items:
+    - ai_fn_scheduling
+    - ai_fn_quality
+    - ai_fn_compliance
+    - ai_fn_maintenance
+    - ai_fn_logistics
+    - ai_fn_forecasting
+  # AI block 2: specific AI technologies (TXT 677 to 679). PLACEHOLDER LIST: only four technologies are
+  # named in the paper ("such as"); the full list comes from the 2021 MOPS questionnaire, not read.
+  ai_tech_items:
+    - ai_tech_machine_vision
+    - ai_tech_speech
+    - ai_tech_agv
+    - ai_tech_robots
+
+  # Barriers to AI use (Table 1 Panel D). One 0/1 column per box; a blank block has every box missing.
+  barrier_expertise: bar_expertise
+  barrier_items:
+    - bar_usecase
+    - bar_regulation
+    - bar_expertise
+    - bar_cost
+    - bar_attitudes
+    - bar_none
+
+  # Predictive analytics: same six business functions (TXT 740 to 742).
+  pa_items:
+    - pa_fn_scheduling
+    - pa_fn_quality
+    - pa_fn_compliance
+    - pa_fn_maintenance
+    - pa_fn_logistics
+    - pa_fn_forecasting
+  # Descriptive statistics: PLACEHOLDER LIST, items not given in the paper (TXT 747 to 750).
+  ds_items:
+    - ds_summary_stats
+    - ds_time_trends
+    - ds_dashboards
+    - ds_other
+
+  # Structured management (S9): PLACEHOLDER LISTS, Bloom and others (2019) not read. Each item is expected
+  # already scored from 0 (least structured) to 1 (most structured).
+  mgmt_process_items: [mgmt_monitor_1, mgmt_monitor_2, mgmt_targets_1]
+  mgmt_hr_items: [mgmt_incentive_1, mgmt_promotion_1]
+  mgmt_process_supplied: mgmt_process_index   # used only when s9_mgmt_source is "supplied"
+  mgmt_hr_supplied: mgmt_hr_index
+
+  # Value added (S5). PLACEHOLDER NAMES for ASM items.
+  va_components:
+    shipments: tvs                # total value of shipments
+    costs:                        # subtracted
+      - cost_materials
+      - cost_intermediate
+      - cost_fuels
+      - cost_electricity
+      - cost_services
+      - cost_resales
+    materials_only: [cost_materials]   # subtracted under option materials_only
+    wip_begin: wip_boy            # work-in-progress inventory, beginning of year
+    wip_end: wip_eoy              # work-in-progress inventory, end of year
+  va_supplied: va                 # used only when s5_va_source is "supplied"
+
+  # Controls (S6, Table 3 Panel A note, TXT 1729 to 1736).
+  it_capital: it_capital_3yr      # IT equipment expenses over the prior 3 years
+  cloud_expense: cloud_exp
+  employment: emp
+  energy_components: [cost_fuels, cost_electricity]   # summed into energy expenses (our reading)
+  multi_unit: mu_flag
+  hq: hq_colocated
+  skill: share_ba                 # percent of employees with a BA degree
+  union: share_union              # percent unionized
+  plant_age: plant_age            # years, from the LBD
+  plant_type: plant_type_code
+  plant_type_map:                 # PLACEHOLDER answer codes -> 0, 1, 2 (TXT 1733 to 1734)
+    job_shop: 0
+    rnd: 0
+    batch: 1
+    continuous: 2
+    cellular: 2
+
+  # Capital stock (S7).
+  capital_supplied: capital_stock # used only when s7_capital_source is "supplied"
+  pim:
+    asset_types: [buildings, machinery]
+    start_year: 2018
+    years: [2019, 2020, 2021]
+    # column names are built as <prefix><asset type>, and <prefix><asset type>_<year>
+    book_value_prefix: book_      # book value at the end of start_year
+    investment_prefix: inv_       # new investment in each year
+
+answer_codes:
+  # S1: answers of the business-function questions that make the dummy one (footnote 15). PLACEHOLDER CODES.
+  s1_function_yes_codes: [up_to_50, over_50_not_all, all_or_nearly_all]
+  # S2: answers of the technology questions that make the dummy one (footnote 16). PLACEHOLDER CODES.
+  # "testing_piloting" is deliberately absent: it counts as zero.
+  s2_technology_yes_codes: [up_to_50_prod, over_50_prod_not_all, all_prod]
+  # S15: PA and DS answers that make the dummy one; default the S1 rule. PLACEHOLDER CODES.
+  s15_pa_yes_codes: [up_to_50, over_50_not_all, all_or_nearly_all]
+  s15_ds_yes_codes: [up_to_50, over_50_not_all, all_or_nearly_all]
+
+switches:
+  s3_index_sample: estimation     # estimation | all_respondents
+  s3_index_weighted: false        # false | true
+  s4_blank_barriers: one          # one | missing
+  s5_va_source: built             # built | supplied | materials_only
+  s6_tfp_controls: capital        # capital | literal | capital_no_age
+  s7_capital_source: pim          # pim | supplied
+  s7_pim:
+    accept_placeholders: false    # the PIM route refuses to run while this is false and placeholders remain
+    placeholders: true            # set to false once the values below have a source
+    depreciation:                 # PLACEHOLDER rates, no source
+      buildings: 0.03
+      machinery: 0.10
+    deflator:                     # PLACEHOLDER: one per year, 1.0 means nominal = real
+      "2018": 1.0
+      "2019": 1.0
+      "2020": 1.0
+      "2021": 1.0
+  s8_weighted: false              # false | true
+  s9_mgmt_source: built           # built | supplied
+  s9_mgmt_normalize: true         # normalize each management index to mean 0, sd 1 on the index sample
+  s10_missing_ai_item: drop       # drop | zero
+  s11_log_zero: log1p             # log1p | drop (applies to the variables listed next)
+  s11_log_zero_vars: [it_capital, cloud_expense, energy]
+  s12_plant_type: linear          # linear | dummies
+  s13_nonpositive_va: drop        # drop | floor
+  s13_floor: 1.0                  # used only with floor
+  s14_constant_item: drop         # drop | stop
+  s16_hq: keep                    # keep | drop
+  s17_small_sample: full          # full | none  (clustered standard errors; see switches.md)
